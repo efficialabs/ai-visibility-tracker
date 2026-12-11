@@ -1,3 +1,25 @@
+<p align="center">
+  <a href="https://efficialabs.com/g/ai-visibility-tracker-description">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-on-dark.svg">
+      <img src="public/brand/logo-on-light.svg" alt="EfficiaLabs" width="240">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <strong>Your clients are thinking about moving the work in-house. Make that the worse deal.</strong><br>
+  EfficiaLabs builds AI delivery systems for marketing agencies: internal tools that let your team<br>
+  deliver client work faster and at lower cost. Your margins go up, and your insight and IP<br>
+  stay ahead of anything an in-house team can build.
+</p>
+
+<p align="center">
+  <a href="https://efficialabs.com/g/ai-visibility-tracker-description">See how EfficiaLabs works with agencies →</a>
+</p>
+
+---
+
 # AI Visibility Tracker
 
 An open-source starter for marketing agencies. It checks how AI answers recommend your clients, finds where competitors appear instead, and turns each gap into an approved brief. The brief goes to your own writer or to the client's in-house team, and a follow-up check shows what changed.
