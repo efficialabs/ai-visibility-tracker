@@ -34,3 +34,12 @@ export function addDays(iso: string, days: number): string {
 export function isoDate(iso: string | null | undefined): string {
   return iso ? iso.slice(0, 10) : "";
 }
+
+/** US dollars at a precision that suits AI spend: cents for big sums, fractions of a cent for single checks. */
+export function formatUsd(usd: number | null | undefined): string {
+  if (usd === null || usd === undefined) return "—";
+  if (usd === 0) return "$0.00";
+  if (Math.abs(usd) >= 1) return `$${usd.toFixed(2)}`;
+  if (Math.abs(usd) >= 0.01) return `$${usd.toFixed(3)}`;
+  return `$${usd.toFixed(4)}`;
+}

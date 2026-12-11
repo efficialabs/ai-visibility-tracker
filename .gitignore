@@ -9,3 +9,5 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+data/e2e.db*
+data/e2e-admin.json

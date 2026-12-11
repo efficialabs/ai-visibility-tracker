@@ -17,6 +17,7 @@ import {
 import { resolveRoute, type Route } from "./routing";
 import { workflowRules } from "./rules";
 import { executeRun } from "./runs";
+import { listModels } from "./settings";
 import { OWNER_TYPE_LABEL, type Brief, type BriefType, type Mode, type OwnerType } from "./types";
 
 export const toMetricCheck = (c: EvidenceCheck): MetricCheck => ({
@@ -129,13 +130,30 @@ export function recordShipment(briefId: string, input: { url: string; shippedAt:
   addBriefNote(briefId, input.author, `Shipped: ${input.url}. Follow-up check due. Owner: ${brief.followupOwner} (${client.name}).`);
 }
 
-export async function runFollowup(briefId: string, mode: Mode) {
+/**
+ * The model of the latest successful live baseline answer to this gap's question, so a live follow-up asks the same model.
+ * Only models still enabled are returned; checks are ordered by run start then insertion, so the pick is stable.
+ */
+export function baselineLiveModel(briefId: string): string | null {
+  const brief = getBrief(briefId);
+  if (!brief) return null;
+  const gap = getGap(brief.gapId);
+  if (!gap) return null;
+  const enabled = new Set(listModels({ enabledOnly: true }).map((m) => m.slug));
+  const live = checksForPromptVersion(gap.promptVersionId).filter(
+    (c) => c.runKind === "baseline" && c.runMode === "live" && c.status === "success" && c.runModel && enabled.has(c.runModel),
+  );
+  return live.at(-1)?.runModel ?? null;
+}
+
+export async function runFollowup(briefId: string, mode: Mode, model?: string) {
   const brief = getBrief(briefId);
   if (!brief) throw new Error("Brief not found");
   if (brief.status !== "shipped") throw new Error("Record the shipment before running a follow-up.");
   const gap = getGap(brief.gapId)!;
-  const run = await executeRun({ clientId: brief.clientId, mode, kind: "followup", briefId, promptVersionIds: [gap.promptVersionId] });
-  addBriefNote(briefId, brief.followupOwner, `Follow-up check run (${mode}). Status: ${run.status}.`);
+  const liveModel = mode === "live" ? (model ?? baselineLiveModel(briefId) ?? undefined) : undefined;
+  const run = await executeRun({ clientId: brief.clientId, mode, kind: "followup", briefId, promptVersionIds: [gap.promptVersionId], model: liveModel });
+  addBriefNote(briefId, brief.followupOwner, `Follow-up check run (${mode === "live" ? `live, ${run.model}` : mode}). Status: ${run.status}.`);
   patchBrief(briefId, { nextAction: `${brief.followupOwner} to review the comparison and decide next steps` });
   return run;
 }
@@ -164,9 +182,15 @@ export function compareBrief(briefId: string): Comparison | null {
   const client = getClient(brief.clientId)!;
   const followupRunIds = new Set(followupRunsForBrief(briefId).map((r) => r.id));
   const all = checksForPromptVersion(gap.promptVersionId);
-  const baseline = all.filter((c) => c.runKind === "baseline");
   const followup = all.filter((c) => followupRunIds.has(c.runId));
   if (followup.length === 0) return null;
+  // Like-for-like: compare against baseline answers from the same mode and (for live) the same model as the follow-up.
+  // A live baseline may ask several models at once; pooling them against one follow-up model would skew the rates.
+  const allBaseline = all.filter((c) => c.runKind === "baseline");
+  const sameSetup = (b: EvidenceCheck) => followup.some((f) => f.runMode === b.runMode && (f.runMode !== "live" || f.runModel === b.runModel));
+  const matched = allBaseline.filter(sameSetup);
+  // Nothing matches (e.g. a model never used at baseline): fall back to every baseline answer; the flags say what differs.
+  const baseline = matched.length ? matched : allBaseline;
   const m = (cs: EvidenceCheck[]) => cs.map(toMetricCheck);
   const side = (cs: EvidenceCheck[]) => ({
     checks: cs.map((c) => ({
@@ -175,6 +199,7 @@ export function compareBrief(briefId: string): Comparison | null {
       collectionMethod: c.collectionMethod,
       mode: c.runMode,
       status: c.status,
+      model: c.runModel ?? c.model,
     })),
   });
   const bc = mentionRate(m(baseline), client.name);

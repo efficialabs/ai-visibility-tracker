@@ -9,5 +9,5 @@ export interface ProviderRequest {
 }
 
 export type ProviderResult =
-  | { ok: true; answer: string; citations: { url: string; title: string | null }[]; model: string }
-  | { ok: false; error: string; model: string };
+  | { ok: true; answer: string; citations: { url: string; title: string | null }[]; model: string; costUsd?: number | null }
+  | { ok: false; error: string; model: string; costUsd?: number | null };

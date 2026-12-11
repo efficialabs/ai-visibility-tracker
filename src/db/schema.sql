@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS checks (
   attempt INTEGER NOT NULL DEFAULT 1,
   attempt_log TEXT NOT NULL DEFAULT '[]',   -- [{attempt, at, status, error?}]
   model TEXT,
+  cost_usd REAL,                            -- OpenRouter charge, summed over attempts (live only)
   completed_at TEXT
 );
 
@@ -154,3 +155,41 @@ CREATE INDEX IF NOT EXISTS idx_checks_run ON checks(run_id);
 CREATE INDEX IF NOT EXISTS idx_checks_pv ON checks(prompt_version_id);
 CREATE INDEX IF NOT EXISTS idx_runs_client ON runs(client_id);
 CREATE INDEX IF NOT EXISTS idx_briefs_client ON briefs(client_id);
+
+-- Access: people who can sign in, and their sessions. "Reset demo data" never touches these tables.
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('admin','member','viewer')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
+  password_hash TEXT NOT NULL,
+  must_change_password INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  last_login_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,                      -- SHA-256 of the cookie token; the token itself is never stored
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+-- Workspace settings (key/value) and the OpenRouter models available for live work.
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ai_models (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,                -- OpenRouter model id, e.g. openai/gpt-5.5
+  label TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  default_for_checks INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);

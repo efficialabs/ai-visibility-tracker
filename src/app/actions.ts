@@ -1,8 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
+import { act, parsed, safeBack } from "@/lib/action-kit";
 import { generatePromptSuggestions } from "@/lib/generate/prompts";
 import {
   createClient,
@@ -11,7 +10,6 @@ import {
   getBrief,
   getClient,
   getPrompt,
-  listTemplates,
   setGapAssessment,
   setManualMention,
   syncGapsForCheck,
@@ -21,6 +19,7 @@ import {
 } from "@/lib/repo";
 import { executeRun, retryFailedChecks } from "@/lib/runs";
 import { seedDemo } from "@/lib/seed";
+import { listModels } from "@/lib/settings";
 import {
   addStatusUpdate,
   approveBrief,
@@ -30,38 +29,6 @@ import {
   runFollowup,
 } from "@/lib/workflow";
 
-type Outcome = string | { to: string; notice?: string } | void;
-
-function withParams(path: string, params: Record<string, string | undefined>) {
-  const [base, query = ""] = path.split("?");
-  const sp = new URLSearchParams(query);
-  sp.delete("notice");
-  sp.delete("error");
-  for (const [k, v] of Object.entries(params)) if (v) sp.set(k, v);
-  const qs = sp.toString();
-  return qs ? `${base}?${qs}` : base;
-}
-
-/** Run an action, then redirect back with a notice or error. redirect() must stay outside try/catch. */
-async function act(back: string, fn: () => Promise<Outcome> | Outcome): Promise<never> {
-  let to = back;
-  let notice: string | undefined;
-  let error: string | undefined;
-  try {
-    const out = await fn();
-    if (typeof out === "string") notice = out;
-    else if (out) {
-      to = out.to;
-      notice = out.notice;
-    }
-  } catch (e) {
-    error = e instanceof z.ZodError ? e.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") : e instanceof Error ? e.message : String(e);
-  }
-  revalidatePath("/", "layout");
-  redirect(withParams(to, { notice, error }));
-}
-
-const form = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith("$ACTION")));
 const lines = (s: string | undefined) =>
   (s ?? "")
     .split(/\r?\n/)
@@ -72,40 +39,46 @@ const csv = (s: string | undefined) =>
     .split(",")
     .map((x) => x.trim())
     .filter(Boolean);
-const back = z.string().startsWith("/");
+const back = safeBack;
+/** Live requests in flight at once across all models of one "Run checks". */
+const LIVE_CONCURRENCY = 6;
 const mode = z.enum(["sample", "live"]);
 const ownerType = z.enum(["agency", "in_house"]);
+
+/** Where a client form should land if its input is invalid: that client's page, or the portfolio. */
+function clientPage(fd: FormData, tab: "playbook" | "prompts" | "runs") {
+  const client = getClient(String(fd.get("clientId") ?? ""));
+  return client ? `/clients/${client.slug}/${tab}` : "/";
+}
 
 /* ------------------------------------------------------------------ clients */
 
 export async function createClientAction(fd: FormData) {
-  const input = z
+  const input = parsed(z
     .object({
       name: z.string().trim().min(2),
       slug: z.string().trim().regex(/^[a-z0-9-]{2,40}$/, "use lowercase letters, numbers and dashes"),
-      templateId: z.string().min(1),
       domains: z.string().optional(),
       executionOwnerType: ownerType,
       executionOwnerName: z.string().trim().min(2),
       strategistName: z.string().trim().min(2),
       accountManagerName: z.string().trim().min(2),
     })
-    .parse(form(fd));
+    , fd, "/clients/new");
   await act("/clients/new", () => {
-    const template = listTemplates().find((t) => t.id === input.templateId);
-    if (!template) throw new Error("Template not found");
     if (getClient(input.slug)) throw new Error("A client with that slug already exists");
     const client = createClient({
       ...input,
+      templateId: null,
       aliases: [],
       domains: csv(input.domains),
-      buyers: template.data.buyers,
-      markets: template.data.markets,
-      services: template.data.services,
-      competitors: template.data.competitors,
+      buyers: [],
+      markets: [],
+      services: [],
+      competitors: [],
       brandFacts: [],
     });
-    return { to: `/clients/${client.slug}/playbook`, notice: `${client.name} created from the ${template.name} template. Review the playbook.` };
+    return { to: `/clients/${client.slug}/playbook`, notice: `${client.name} created. Add its buyers, markets, services and competitors in the playbook.` };
   });
 }
 
@@ -126,7 +99,7 @@ function parseCompetitors(text: string | undefined) {
 }
 
 export async function updatePlaybookAction(fd: FormData) {
-  const input = z
+  const input = parsed(z
     .object({
       clientId: z.string().min(1),
       name: z.string().trim().min(2),
@@ -142,7 +115,7 @@ export async function updatePlaybookAction(fd: FormData) {
       strategistName: z.string().trim().min(2),
       accountManagerName: z.string().trim().min(2),
     })
-    .parse(form(fd));
+    , fd, clientPage(fd, "playbook"));
   const client = getClient(input.clientId);
   await act(`/clients/${client?.slug}/playbook`, () => {
     if (!client) throw new Error("Client not found");
@@ -167,7 +140,7 @@ export async function updatePlaybookAction(fd: FormData) {
 /* ------------------------------------------------------------------ prompts */
 
 export async function generatePromptsAction(fd: FormData) {
-  const input = z.object({ clientId: z.string(), service: z.string().optional(), note: z.string().max(1000).optional(), mode }).parse(form(fd));
+  const input = parsed(z.object({ clientId: z.string(), service: z.string().optional(), note: z.string().max(1000).optional(), mode }), fd, clientPage(fd, "prompts"));
   const client = getClient(input.clientId);
   await act(`/clients/${client?.slug}/prompts`, async () => {
     if (!client) throw new Error("Client not found");
@@ -188,7 +161,7 @@ const promptFields = z.object({
 });
 
 export async function approvePromptAction(fd: FormData) {
-  const input = promptFields.parse(form(fd));
+  const input = parsed(promptFields, fd);
   await act(input.back, () => {
     editPromptText(input.promptId, input.text);
     updatePromptMeta(input.promptId, { status: "approved", service: input.service || null, intent: input.intent || null });
@@ -197,7 +170,7 @@ export async function approvePromptAction(fd: FormData) {
 }
 
 export async function editPromptAction(fd: FormData) {
-  const input = promptFields.parse(form(fd));
+  const input = parsed(promptFields, fd);
   await act(input.back, () => {
     const { prompt, newVersion } = editPromptText(input.promptId, input.text);
     updatePromptMeta(input.promptId, { service: input.service || null, intent: input.intent || null });
@@ -208,7 +181,7 @@ export async function editPromptAction(fd: FormData) {
 }
 
 export async function setPromptStatusAction(fd: FormData) {
-  const input = z.object({ promptId: z.string(), status: z.enum(["approved", "archived"]), back }).parse(form(fd));
+  const input = parsed(z.object({ promptId: z.string(), status: z.enum(["approved", "archived"]), back }), fd);
   await act(input.back, () => {
     if (!getPrompt(input.promptId)) throw new Error("Prompt not found");
     updatePromptMeta(input.promptId, { status: input.status });
@@ -217,9 +190,9 @@ export async function setPromptStatusAction(fd: FormData) {
 }
 
 export async function addPromptAction(fd: FormData) {
-  const input = z
+  const input = parsed(z
     .object({ clientId: z.string(), text: z.string().trim().min(10), service: z.string().optional(), intent: z.string().optional(), back })
-    .parse(form(fd));
+    , fd);
   await act(input.back, () => {
     createPrompt({ clientId: input.clientId, text: input.text, status: "approved", service: input.service || null, intent: input.intent || null });
     return "Prompt added to the approved set.";
@@ -229,16 +202,34 @@ export async function addPromptAction(fd: FormData) {
 /* --------------------------------------------------------------------- runs */
 
 export async function runChecksAction(fd: FormData) {
-  const input = z.object({ clientId: z.string(), mode }).parse(form(fd));
+  const input = parsed(z.object({ clientId: z.string(), mode }), fd, clientPage(fd, "runs"));
   const client = getClient(input.clientId);
+  const slugs = fd.getAll("models").map(String).filter(Boolean);
   await act(`/clients/${client?.slug}/runs`, async () => {
-    const run = await executeRun({ clientId: input.clientId, mode: input.mode });
-    return { to: `/runs/${run.id}`, notice: `Run finished: ${run.status}.` };
+    if (input.mode === "sample") {
+      const run = await executeRun({ clientId: input.clientId, mode: "sample" });
+      return { to: `/runs/${run.id}`, notice: `Run finished: ${run.status}.` };
+    }
+    // One run per model, asked in parallel, so each model's sample stays separate and comparable.
+    const enabled = new Set(listModels({ enabledOnly: true }).map((m) => m.slug));
+    const chosen = [...new Set(slugs)];
+    if (chosen.length === 0) throw new Error("Tick at least one model to run.");
+    const unknown = chosen.filter((s) => !enabled.has(s));
+    if (unknown.length) throw new Error(`Not an enabled model: ${unknown.join(", ")}.`);
+    // Share one budget of live requests across the parallel runs, so ticking more models doesn't multiply the load.
+    const concurrency = Math.max(1, Math.floor(LIVE_CONCURRENCY / chosen.length));
+    const settled = await Promise.allSettled(chosen.map((model) => executeRun({ clientId: input.clientId, mode: "live", model, concurrency })));
+    const done = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    const failed = settled.flatMap((r, i) => (r.status === "rejected" ? [`${chosen[i]}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`] : []));
+    if (done.length === 0) throw new Error(`No run finished. ${failed.join("; ")}`);
+    const failNote = failed.length ? ` Could not run ${failed.join("; ")}.` : "";
+    if (done.length === 1 && failed.length === 0) return { to: `/runs/${done[0].id}`, notice: `Run finished: ${done[0].status}.` };
+    return `${done.length} live run${done.length === 1 ? "" : "s"} finished: ${done.map((r) => `${r.model} ${r.status}`).join(", ")}.${failNote}`;
   });
 }
 
 export async function retryRunAction(fd: FormData) {
-  const input = z.object({ runId: z.string() }).parse(form(fd));
+  const input = parsed(z.object({ runId: z.string() }), fd);
   await act(`/runs/${input.runId}`, async () => {
     const run = await retryFailedChecks(input.runId);
     return `Retried failed checks. Run is now ${run.status}.`;
@@ -246,7 +237,7 @@ export async function retryRunAction(fd: FormData) {
 }
 
 export async function correctMentionAction(fd: FormData) {
-  const input = z.object({ mentionId: z.string(), value: z.enum(["auto", "present", "absent"]), note: z.string().max(300).optional(), back }).parse(form(fd));
+  const input = parsed(z.object({ mentionId: z.string(), value: z.enum(["auto", "present", "absent"]), note: z.string().max(300).optional(), back }), fd);
   await act(input.back, () => {
     const checkId = setManualMention(input.mentionId, input.value === "auto" ? null : input.value === "present", input.note?.trim() || null);
     syncGapsForCheck(checkId);
@@ -257,7 +248,7 @@ export async function correctMentionAction(fd: FormData) {
 /* --------------------------------------------------------------------- gaps */
 
 export async function assessGapAction(fd: FormData) {
-  const input = z.object({ gapId: z.string(), field: z.enum(["isRecommendation", "actionable"]), value: z.enum(["yes", "no", "clear"]), back }).parse(form(fd));
+  const input = parsed(z.object({ gapId: z.string(), field: z.enum(["isRecommendation", "actionable"]), value: z.enum(["yes", "no", "clear"]), back }), fd);
   await act(input.back, () => {
     setGapAssessment(input.gapId, { [input.field]: input.value === "clear" ? null : input.value === "yes" });
     return "Assessment saved.";
@@ -265,9 +256,9 @@ export async function assessGapAction(fd: FormData) {
 }
 
 export async function overrideGapAction(fd: FormData) {
-  const input = z
+  const input = parsed(z
     .object({ gapId: z.string(), score: z.string().optional(), note: z.string().max(500).optional(), clear: z.string().optional(), back })
-    .parse(form(fd));
+    , fd);
   await act(input.back, () => {
     if (input.clear) {
       setGapAssessment(input.gapId, { override: null });
@@ -284,7 +275,7 @@ export async function overrideGapAction(fd: FormData) {
 /* ------------------------------------------------------------------- briefs */
 
 export async function draftBriefAction(fd: FormData) {
-  const input = z.object({ gapId: z.string(), type: z.enum(["page_update", "outreach", "correction"]), mode, back }).parse(form(fd));
+  const input = parsed(z.object({ gapId: z.string(), type: z.enum(["page_update", "outreach", "correction"]), mode, back }), fd);
   await act(input.back, async () => {
     const brief = await draftBriefForGap(input.gapId, input.type, input.mode);
     return { to: `/briefs/${brief.id}`, notice: "Draft created. It stays in the review queue until approved." };
@@ -292,7 +283,7 @@ export async function draftBriefAction(fd: FormData) {
 }
 
 export async function saveBriefAction(fd: FormData) {
-  const input = z
+  const input = parsed(z
     .object({
       briefId: z.string(),
       type: z.enum(["page_update", "outreach", "correction"]),
@@ -304,7 +295,7 @@ export async function saveBriefAction(fd: FormData) {
       deliverable: z.string().trim().min(3),
       effort: z.string().trim().min(1),
     })
-    .parse(form(fd));
+    , fd);
   await act(`/briefs/${input.briefId}`, () => {
     const brief = getBrief(input.briefId);
     if (!brief) throw new Error("Brief not found");
@@ -316,7 +307,7 @@ export async function saveBriefAction(fd: FormData) {
 }
 
 export async function approveBriefAction(fd: FormData) {
-  const input = z.object({ briefId: z.string(), approver: z.string().trim().min(2) }).parse(form(fd));
+  const input = parsed(z.object({ briefId: z.string(), approver: z.string().trim().min(2) }), fd);
   await act(`/briefs/${input.briefId}`, () => {
     approveBrief(input.briefId, input.approver);
     return "Approved. Review the route, then confirm the handoff.";
@@ -324,7 +315,7 @@ export async function approveBriefAction(fd: FormData) {
 }
 
 export async function handoffAction(fd: FormData) {
-  const input = z.object({ briefId: z.string(), ownerType, ownerName: z.string().trim().min(2), actor: z.string().trim().min(2) }).parse(form(fd));
+  const input = parsed(z.object({ briefId: z.string(), ownerType, ownerName: z.string().trim().min(2), actor: z.string().trim().min(2) }), fd);
   await act(`/briefs/${input.briefId}`, () => {
     const before = getBrief(input.briefId);
     confirmHandoff(input.briefId, { ownerType: input.ownerType, ownerName: input.ownerName }, input.actor);
@@ -333,9 +324,9 @@ export async function handoffAction(fd: FormData) {
 }
 
 export async function statusUpdateAction(fd: FormData) {
-  const input = z
+  const input = parsed(z
     .object({ briefId: z.string(), author: z.string().trim().min(2), body: z.string().max(2000).optional(), nextAction: z.string().max(300).optional(), waitingOnClient: z.string().optional() })
-    .parse(form(fd));
+    , fd);
   await act(`/briefs/${input.briefId}`, () => {
     addStatusUpdate(input.briefId, { author: input.author, body: input.body ?? "", nextAction: input.nextAction, waitingOnClient: input.waitingOnClient === "on" });
     return "Status updated.";
@@ -343,9 +334,9 @@ export async function statusUpdateAction(fd: FormData) {
 }
 
 export async function shipAction(fd: FormData) {
-  const input = z
+  const input = parsed(z
     .object({ briefId: z.string(), url: z.string().trim().url(), shippedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), followupDue: z.string().optional(), author: z.string().trim().min(2) })
-    .parse(form(fd));
+    , fd);
   await act(`/briefs/${input.briefId}`, () => {
     recordShipment(input.briefId, { url: input.url, shippedAt: input.shippedAt, followupDue: input.followupDue || undefined, author: input.author });
     return "Shipment recorded. The follow-up check is now in the due queue.";
@@ -353,9 +344,10 @@ export async function shipAction(fd: FormData) {
 }
 
 export async function followupAction(fd: FormData) {
-  const input = z.object({ briefId: z.string(), mode }).parse(form(fd));
+  const input = parsed(z.object({ briefId: z.string(), mode, model: z.string().optional() }), fd);
   await act(`/briefs/${input.briefId}`, async () => {
-    const run = await runFollowup(input.briefId, input.mode);
+    if (input.model && !listModels({ enabledOnly: true }).some((m) => m.slug === input.model)) throw new Error(`Not an enabled model: ${input.model}.`);
+    const run = await runFollowup(input.briefId, input.mode, input.model || undefined);
     return `Follow-up run ${run.status}. Comparison updated below.`;
   });
 }
@@ -363,8 +355,12 @@ export async function followupAction(fd: FormData) {
 /* --------------------------------------------------------------------- demo */
 
 export async function resetDemoAction() {
-  await act("/", async () => {
-    await seedDemo();
-    return "Demo data reset: two fictional clients with a seeded sample run from three weeks ago.";
-  });
+  await act(
+    "/",
+    async () => {
+      await seedDemo();
+      return "Demo data reset: two fictional clients with a seeded sample run from three weeks ago. Users and settings are unchanged.";
+    },
+    "admin",
+  );
 }

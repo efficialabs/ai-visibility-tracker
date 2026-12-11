@@ -14,7 +14,9 @@
     "setup": "npm install && npm run seed",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "create-admin": "tsx scripts/create-admin.ts",
+    "add-client": "tsx scripts/add-client.ts"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

@@ -22,33 +22,6 @@ type Row = Record<string, any>;
 const bool = (v: unknown) => v === 1 || v === true;
 const nbool = (v: unknown) => (v === null || v === undefined ? null : bool(v));
 
-/* ---------------------------------------------------------------- templates */
-
-export interface IndustryTemplate {
-  id: string;
-  name: string;
-  data: {
-    description?: string;
-    buyers: string[];
-    markets: string[];
-    services: Service[];
-    competitors: Competitor[];
-  };
-}
-
-export function listTemplates(): IndustryTemplate[] {
-  return getDb()
-    .prepare("SELECT * FROM industry_templates ORDER BY name")
-    .all()
-    .map((r: any) => ({ id: r.id, name: r.name, data: json(r.data, {} as IndustryTemplate["data"]) }));
-}
-
-export function upsertTemplate(t: IndustryTemplate) {
-  getDb()
-    .prepare("INSERT INTO industry_templates (id, name, data) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, data = excluded.data")
-    .run(t.id, t.name, JSON.stringify(t.data));
-}
-
 /* ------------------------------------------------------------------ clients */
 
 const toClient = (r: Row): Client => ({
@@ -182,8 +155,8 @@ function hydratePrompt(r: Row): Prompt {
 
 export function listPrompts(clientId: string, status?: Prompt["status"]): Prompt[] {
   const rows = status
-    ? getDb().prepare("SELECT * FROM prompts WHERE client_id = ? AND status = ? ORDER BY created_at").all(clientId, status)
-    : getDb().prepare("SELECT * FROM prompts WHERE client_id = ? ORDER BY created_at").all(clientId);
+    ? getDb().prepare("SELECT * FROM prompts WHERE client_id = ? AND status = ? ORDER BY created_at, rowid").all(clientId, status)
+    : getDb().prepare("SELECT * FROM prompts WHERE client_id = ? ORDER BY created_at, rowid").all(clientId);
   return rows.map((r) => hydratePrompt(r as Row));
 }
 
@@ -273,7 +246,7 @@ const toRun = (r: Row): Run => ({
 });
 
 export function listRuns(clientId: string): Run[] {
-  return getDb().prepare("SELECT * FROM runs WHERE client_id = ? ORDER BY started_at DESC").all(clientId).map((r) => toRun(r as Row));
+  return getDb().prepare("SELECT * FROM runs WHERE client_id = ? ORDER BY started_at DESC, rowid DESC").all(clientId).map((r) => toRun(r as Row));
 }
 
 export function getRun(id: string): Run | null {
@@ -308,6 +281,8 @@ export interface EvidenceCheck extends Check {
   collectionMethod: string;
   runStartedAt: string;
   runBriefId: string | null;
+  /** The model the run asked (live: OpenRouter id). check.model is what the provider reported back. */
+  runModel: string | null;
 }
 
 function hydrateChecks(rows: Row[]): EvidenceCheck[] {
@@ -327,6 +302,7 @@ function hydrateChecks(rows: Row[]): EvidenceCheck[] {
     attempt: r.attempt,
     attemptLog: json(r.attempt_log, []),
     model: r.model,
+    costUsd: r.cost_usd ?? null,
     completedAt: r.completed_at,
     citations: cits.filter((c) => c.check_id === r.id).map(toCitation),
     mentions: mens.filter((m) => m.check_id === r.id).map(toMention),
@@ -339,12 +315,13 @@ function hydrateChecks(rows: Row[]): EvidenceCheck[] {
     collectionMethod: r.collection_method,
     runStartedAt: r.run_started_at,
     runBriefId: r.run_brief_id,
+    runModel: r.run_model ?? null,
   }));
 }
 
 const CHECK_SELECT = `
   SELECT c.*, pv.prompt_id, pv.text AS prompt_text, pv.version AS prompt_version,
-         r.client_id, r.kind AS run_kind, r.mode AS run_mode, r.collection_method, r.started_at AS run_started_at, r.brief_id AS run_brief_id
+         r.client_id, r.kind AS run_kind, r.mode AS run_mode, r.collection_method, r.started_at AS run_started_at, r.brief_id AS run_brief_id, r.model AS run_model
   FROM checks c
   JOIN prompt_versions pv ON pv.id = c.prompt_version_id
   JOIN runs r ON r.id = c.run_id`;
@@ -368,7 +345,7 @@ export function checksForClient(clientId: string, opts: { runId?: string; kind?:
 }
 
 export function checksForPromptVersion(promptVersionId: string): EvidenceCheck[] {
-  return hydrateChecks(getDb().prepare(`${CHECK_SELECT} WHERE c.prompt_version_id = ? ORDER BY r.started_at`).all(promptVersionId) as Row[]);
+  return hydrateChecks(getDb().prepare(`${CHECK_SELECT} WHERE c.prompt_version_id = ? ORDER BY r.started_at, r.rowid, c.rowid`).all(promptVersionId) as Row[]);
 }
 
 export function getCheck(id: string): EvidenceCheck | null {
@@ -646,7 +623,7 @@ export function addBriefNote(briefId: string, author: string, body: string, at =
 }
 
 export function listBriefNotes(briefId: string): BriefNote[] {
-  return (getDb().prepare("SELECT * FROM brief_notes WHERE brief_id = ? ORDER BY created_at DESC").all(briefId) as Row[]).map((r) => ({
+  return (getDb().prepare("SELECT * FROM brief_notes WHERE brief_id = ? ORDER BY created_at DESC, rowid DESC").all(briefId) as Row[]).map((r) => ({
     id: r.id,
     briefId: r.brief_id,
     author: r.author,
@@ -656,5 +633,11 @@ export function listBriefNotes(briefId: string): BriefNote[] {
 }
 
 export function followupRunsForBrief(briefId: string): Run[] {
-  return getDb().prepare("SELECT * FROM runs WHERE brief_id = ? ORDER BY started_at DESC").all(briefId).map((r) => toRun(r as Row));
+  return getDb().prepare("SELECT * FROM runs WHERE brief_id = ? ORDER BY started_at DESC, rowid DESC").all(briefId).map((r) => toRun(r as Row));
+}
+
+export function getDbGapsForCheck(checkId: string): { id: string; competitor: string }[] {
+  return getDb()
+    .prepare("SELECT g.id, g.competitor FROM gaps g JOIN gap_checks gc ON gc.gap_id = g.id WHERE gc.check_id = ?")
+    .all(checkId) as { id: string; competitor: string }[];
 }

@@ -17,7 +17,7 @@ export function ClientSwitcher() {
         ))}
         <Link href="/clients/new" className="switcher__item">
           <strong>+ New client</strong>
-          <span className="xsmall muted">Start from an industry template</span>
+          <span className="xsmall muted">Set up a new client workspace</span>
         </Link>
       </div>
     </details>

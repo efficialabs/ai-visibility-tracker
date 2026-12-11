@@ -1,0 +1,45 @@
+{
+  "slug": "canva",
+  "name": "Canva",
+  "aliases": ["Canva", "Canva Pro", "Canva Teams", "Canva Enterprise", "Canva Magic Studio"],
+  "domains": ["canva.com"],
+  "buyers": [
+    "Marketing manager at a small business with no in-house designer",
+    "Social media manager at a marketing agency handling many client brands",
+    "Founder or solo creator making their own marketing content"
+  ],
+  "markets": ["United States", "United Kingdom", "India", "Australia"],
+  "services": [
+    { "name": "Social media design", "priority": "primary" },
+    { "name": "Brand management for teams", "priority": "primary" },
+    { "name": "AI image and content generation", "priority": "secondary" },
+    { "name": "Presentations", "priority": "secondary" }
+  ],
+  "competitors": [
+    { "name": "Adobe Express", "aliases": ["Adobe Express", "Adobe Spark"], "domains": ["adobe.com"] },
+    { "name": "Figma", "aliases": ["Figma", "FigJam", "Figma Slides"], "domains": ["figma.com"] },
+    { "name": "VistaCreate", "aliases": ["VistaCreate", "Crello"], "domains": ["create.vista.com"] },
+    { "name": "Visme", "aliases": ["Visme"], "domains": ["visme.co"] }
+  ],
+  "brandFacts": [
+    "Canva was founded in Australia in 2013 and is an online design platform that runs in the browser and on mobile.",
+    "Canva has a free plan; paid plans are Canva Pro, Canva Teams and Canva Enterprise.",
+    "Brand Kit in Canva's paid plans lets a team store logos, colours and fonts and apply them to designs.",
+    "Canva's AI tools are grouped under Magic Studio, including text-to-image generation and Magic Write.",
+    "Canva includes ready-made templates for social media posts, presentations, videos and print.",
+    "Canva owns the Affinity design apps and the AI image company Leonardo.ai."
+  ],
+  "executionOwnerType": "agency",
+  "executionOwnerName": "EfficiaLabs",
+  "strategistName": "EfficiaLabs",
+  "accountManagerName": "EfficiaLabs",
+  "prompts": [
+    { "service": "Social media design", "intent": "shortlisting", "text": "What's the easiest design tool for making social media posts without a designer?" },
+    { "service": "Social media design", "intent": "shortlisting", "text": "Which tool should a small marketing agency use to create Instagram and LinkedIn graphics for multiple clients?" },
+    { "service": "Brand management for teams", "intent": "shortlisting", "text": "What's the best tool for keeping brand kits consistent across a marketing team?" },
+    { "service": "Brand management for teams", "intent": "comparison", "text": "What are the best alternatives to Adobe Express for a small business marketing team?" },
+    { "service": "AI image and content generation", "intent": "shortlisting", "text": "Which design tool has the best AI image generation for marketers?" },
+    { "service": "Presentations", "intent": "shortlisting", "text": "What do small agencies use to make client presentations quickly?" },
+    { "service": "Social media design", "intent": "constraint", "text": "What are the best free alternatives to Photoshop for making marketing graphics?" }
+  ]
+}

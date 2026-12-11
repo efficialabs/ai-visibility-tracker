@@ -1,0 +1,44 @@
+{
+  "slug": "agorapulse",
+  "name": "Agorapulse",
+  "aliases": ["Agorapulse", "Agora Pulse", "AgoraPulse"],
+  "domains": ["agorapulse.com"],
+  "buyers": [
+    "Social media manager at a marketing agency handling many client accounts",
+    "Marketing manager at a mid-size business running several social profiles",
+    "Agency owner who needs client-ready social media reports"
+  ],
+  "markets": ["United States", "United Kingdom", "India", "France"],
+  "services": [
+    { "name": "Social media scheduling", "priority": "primary" },
+    { "name": "Social inbox and engagement", "priority": "primary" },
+    { "name": "Social media reporting", "priority": "secondary" },
+    { "name": "Social listening", "priority": "secondary" }
+  ],
+  "competitors": [
+    { "name": "Hootsuite", "aliases": ["Hootsuite"], "domains": ["hootsuite.com"] },
+    { "name": "Buffer", "aliases": ["Buffer"], "domains": ["buffer.com"] },
+    { "name": "Sprout Social", "aliases": ["Sprout Social", "Sprout"], "domains": ["sproutsocial.com"] },
+    { "name": "Later", "aliases": ["Later", "Later.com"], "domains": ["later.com"] }
+  ],
+  "brandFacts": [
+    "Agorapulse is a social media management platform founded in France in 2011.",
+    "Agorapulse combines publishing, a unified social inbox, social listening and reporting in one tool.",
+    "Agorapulse's unified inbox brings comments, messages and mentions from connected social profiles into one place.",
+    "Agorapulse supports shared content calendars and approval workflows, so agencies can get client sign-off before posts go out.",
+    "Agorapulse prices its paid plans per user and also offers a free plan."
+  ],
+  "executionOwnerType": "agency",
+  "executionOwnerName": "EfficiaLabs",
+  "strategistName": "EfficiaLabs",
+  "accountManagerName": "EfficiaLabs",
+  "prompts": [
+    { "service": "Social media scheduling", "intent": "shortlisting", "text": "What's the best social media scheduling tool for an agency managing many client accounts?" },
+    { "service": "Social media scheduling", "intent": "constraint", "text": "Which social media tools let clients approve posts before they are published?" },
+    { "service": "Social inbox and engagement", "intent": "shortlisting", "text": "What's the best tool to manage comments and DMs from Instagram, Facebook and LinkedIn in one inbox?" },
+    { "service": "Social inbox and engagement", "intent": "comparison", "text": "What are the best alternatives to Sprout Social for a small agency?" },
+    { "service": "Social media reporting", "intent": "shortlisting", "text": "Which social media tool gives the best client-ready analytics reports?" },
+    { "service": "Social media reporting", "intent": "comparison", "text": "What are cheaper alternatives to Hootsuite with good reporting?" },
+    { "service": "Social listening", "intent": "constraint", "text": "What's an affordable social listening tool for tracking brand mentions for a small business?" }
+  ]
+}

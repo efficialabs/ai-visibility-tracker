@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getDb } from "@/db";
-import { createClient, createPrompt, upsertTemplate, type IndustryTemplate } from "./repo";
+import { createClient, createPrompt } from "./repo";
 import { executeRun } from "./runs";
-import type { OwnerType, Service } from "./types";
+import type { Competitor, OwnerType, Service } from "./types";
 
 interface DemoFile {
   agency: { name: string; strategist: string; accountManager: string; writer: string };
@@ -16,7 +16,7 @@ interface DemoFile {
     buyers: string[];
     markets: string[];
     services: Service[];
-    competitorNames: string[];
+    competitors: Competitor[];
     brandFacts: string[];
     executionOwnerType: OwnerType;
     executionOwnerName: string;
@@ -34,29 +34,21 @@ export async function seedDemo(opts: { historyDaysAgo?: number } = {}) {
     DELETE FROM checks; DELETE FROM runs; DELETE FROM briefs; DELETE FROM gaps;
     DELETE FROM prompt_versions; DELETE FROM prompts; DELETE FROM clients; DELETE FROM industry_templates;`);
 
-  const template = read<IndustryTemplate>("templates", "industry", "b2b-payroll.json");
-  upsertTemplate(template);
   const demo = read<DemoFile>("fixtures", "demo-clients.json");
 
   const historyAt = new Date(Date.now() - (opts.historyDaysAgo ?? 21) * 86_400_000).toISOString();
   for (const c of demo.clients) {
-    // Both clients start from the same industry template, then get their own playbook.
-    const competitors = c.competitorNames.map((name) => {
-      const found = template.data.competitors.find((x) => x.name === name);
-      if (!found) throw new Error(`Competitor ${name} is not in the template`);
-      return found;
-    });
     const client = createClient(
       {
         slug: c.slug,
         name: c.name,
-        templateId: template.id,
+        templateId: null,
         aliases: c.aliases,
         domains: c.domains,
         buyers: c.buyers,
         markets: c.markets,
         services: c.services,
-        competitors,
+        competitors: c.competitors,
         brandFacts: c.brandFacts,
         executionOwnerType: c.executionOwnerType,
         executionOwnerName: c.executionOwnerName,

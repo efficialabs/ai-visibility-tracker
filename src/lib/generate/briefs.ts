@@ -1,5 +1,5 @@
 import { hostOf } from "../matching";
-import { openai, liveModel } from "../providers/openai";
+import { generateJson } from "../providers/openrouter";
 import type { BriefContent, EvidenceCheck, GapView } from "../repo";
 import { readTemplate } from "../rules";
 import type { BriefType, Client, Mode } from "../types";
@@ -71,54 +71,41 @@ export function templateBrief(type: BriefType, client: Client, gap: GapView, che
   };
 }
 
-export async function liveBrief(type: BriefType, client: Client, gap: GapView, checks: EvidenceCheck[]): Promise<BriefContent> {
+export async function liveBrief(type: BriefType, client: Client, gap: GapView, checks: EvidenceCheck[]): Promise<{ content: BriefContent; model: string }> {
   const base = templateBrief(type, client, gap, checks);
-  const response = await openai().responses.create({
-    model: liveModel(),
-    input: [
-      {
-        role: "system",
-        content:
-          "You are an agency strategist writing an execution brief to close an AI-visibility gap. Use only the evidence and approved brand facts given. Do not invent statistics or claims. Be specific and concise.",
-      },
-      {
-        role: "user",
-        content: JSON.stringify({
-          brief_type: type,
-          client: client.name,
-          approved_brand_facts: client.brandFacts,
-          competitor: gap.competitor,
-          buyer_question: gap.promptText,
-          evidence: base.evidence,
-          suggested_target: base.target,
-        }),
-      },
-    ],
-    text: {
-      format: {
-        type: "json_schema",
-        name: "brief",
-        strict: true,
-        schema: {
-          type: "object",
-          additionalProperties: false,
-          required: ["title", "target", "recommendedAction", "deliverable", "effort"],
-          properties: {
-            title: { type: "string" },
-            target: { type: "string" },
-            recommendedAction: { type: "string" },
-            deliverable: { type: "string" },
-            effort: { type: "string" },
-          },
-        },
+  const { data: drafted, model } = await generateJson<Pick<BriefContent, "title" | "target" | "recommendedAction" | "deliverable" | "effort">>({
+    name: "brief",
+    system:
+      "You are an agency strategist writing an execution brief to close an AI-visibility gap. Use only the evidence and approved brand facts given. Do not invent statistics or claims. Be specific and concise.",
+    user: {
+      brief_type: type,
+      client: client.name,
+      approved_brand_facts: client.brandFacts,
+      competitor: gap.competitor,
+      buyer_question: gap.promptText,
+      evidence: base.evidence,
+      suggested_target: base.target,
+    },
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["title", "target", "recommendedAction", "deliverable", "effort"],
+      properties: {
+        title: { type: "string" },
+        target: { type: "string" },
+        recommendedAction: { type: "string" },
+        deliverable: { type: "string" },
+        effort: { type: "string" },
       },
     },
   });
-  const drafted = JSON.parse(response.output_text) as Pick<BriefContent, "title" | "target" | "recommendedAction" | "deliverable" | "effort">;
-  return { ...base, ...drafted };
+  return { content: { ...base, ...drafted }, model };
 }
 
 export async function draftBriefContent(type: BriefType, client: Client, gap: GapView, checks: EvidenceCheck[], mode: Mode) {
-  if (mode === "live") return { content: await liveBrief(type, client, gap, checks), draftMethod: `model:${liveModel()}` };
+  if (mode === "live") {
+    const { content, model } = await liveBrief(type, client, gap, checks);
+    return { content, draftMethod: `model:${model}` };
+  }
   return { content: templateBrief(type, client, gap, checks), draftMethod: "template" };
 }

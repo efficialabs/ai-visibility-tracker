@@ -94,6 +94,8 @@ export interface Check {
   attempt: number;
   attemptLog: { attempt: number; at: string; status: CheckStatus; error?: string }[];
   model: string | null;
+  /** OpenRouter charge in USD, summed over attempts; null for sample checks or ones made before cost tracking. */
+  costUsd: number | null;
   completedAt: string | null;
   citations: Citation[];
   mentions: Mention[];
@@ -138,7 +140,7 @@ export interface BriefNote {
 export const MODE_LABEL: Record<Mode, string> = { sample: "Sample", live: "Live" };
 export const COLLECTION_METHOD: Record<Mode, string> = {
   sample: "Seeded sample (fixture playback)",
-  live: "OpenAI API web-search sample",
+  live: "OpenRouter web-search sample",
 };
 export const BRIEF_STATUS_LABEL: Record<BriefStatus, string> = {
   draft: "Draft",

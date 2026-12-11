@@ -5,6 +5,7 @@ export interface SampleSide {
     collectionMethod: string;
     mode: "sample" | "live";
     status: string;
+    model?: string | null;
   }[];
 }
 
@@ -27,6 +28,12 @@ export function comparabilityFlags(baseline: SampleSide, followup: SampleSide): 
   const fm = methods(f);
   if (b.length && f.length && ([...fm].some((m) => !bm.has(m)) || [...bm].some((m) => !fm.has(m)))) {
     flags.push(`Collection method changed: baseline "${[...bm].join(", ")}", follow-up "${[...fm].join(", ")}".`);
+  }
+  const models = (s: typeof b) => new Set(s.filter((c) => c.mode === "live" && c.model).map((c) => c.model!));
+  const bmod = models(b);
+  const fmod = models(f);
+  if (bmod.size && fmod.size && ([...fmod].some((m) => !bmod.has(m)) || [...bmod].some((m) => !fmod.has(m)))) {
+    flags.push(`Model changed: baseline ${[...bmod].join(", ")}, follow-up ${[...fmod].join(", ")}. Different models answer differently.`);
   }
   const modes = new Set([...b, ...f].map((c) => c.mode));
   if (modes.has("sample") && modes.has("live")) {

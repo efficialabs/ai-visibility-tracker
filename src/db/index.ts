@@ -21,9 +21,24 @@ export function getDb(): DB {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
+  migrate(db);
   globalForDb.__trackerDb = db;
   globalForDb.__trackerDbPath = file;
   return db;
+}
+
+/** Columns added after a database was first created (CREATE TABLE IF NOT EXISTS won't add them). */
+function migrate(db: DB) {
+  const has = (table: string, col: string) => (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === col);
+  if (!has("checks", "cost_usd")) db.exec("ALTER TABLE checks ADD COLUMN cost_usd REAL");
+  // Live runs from before OpenRouter stored bare OpenAI ids ("gpt-5.5"); OpenRouter needs "openai/gpt-5.5".
+  db.exec(`
+    UPDATE checks SET model = 'openai/' || model
+      WHERE model IS NOT NULL AND instr(model, '/') = 0 AND run_id IN (SELECT id FROM runs WHERE mode = 'live');
+    UPDATE runs SET model = 'openai/' || model WHERE mode = 'live' AND model IS NOT NULL AND instr(model, '/') = 0;
+  `);
+  // Industry templates were removed: unlink clients from them, then clear the old rows.
+  db.exec("UPDATE clients SET template_id = NULL WHERE template_id IS NOT NULL; DELETE FROM industry_templates;");
 }
 
 export function closeDb(): void {
