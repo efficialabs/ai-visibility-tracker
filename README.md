@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Your clients are thinking about moving the work in-house. Make that the worse deal.</strong><br>
-  EfficiaLabs builds AI delivery systems that make your agency faster, cheaper and harder to replace by in-house teams or other agencies.
+  EfficiaLabs builds reliable and secure AI delivery systems that make your agency faster, cheaper to run and harder to replace by in-house teams or other agencies.
 </p>
 
 <p align="center">
