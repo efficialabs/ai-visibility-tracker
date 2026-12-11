@@ -9,9 +9,7 @@
 
 <p align="center">
   <strong>Your clients are thinking about moving the work in-house. Make that the worse deal.</strong><br>
-  EfficiaLabs builds AI delivery systems for marketing agencies: internal tools that let your team<br>
-  deliver client work faster and at lower cost. Your margins go up, and your insight and IP<br>
-  stay ahead of anything an in-house team can build.
+  EfficiaLabs builds AI delivery systems that make your agency faster, cheaper and harder to replace by in-house teams or other agencies.
 </p>
 
 <p align="center">
