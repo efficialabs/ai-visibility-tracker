@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://efficialabs.com/g/ai-visibility-tracker-description">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-on-dark.svg">
-      <img src="public/brand/logo-on-light.svg" alt="EfficiaLabs" width="240">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/efficialabs/ai-visibility-tracker/main/public/brand/logo-on-dark.svg">
+      <img src="https://raw.githubusercontent.com/efficialabs/ai-visibility-tracker/main/public/brand/logo-on-light.svg" alt="EfficiaLabs" width="240">
     </picture>
   </a>
 </p>
