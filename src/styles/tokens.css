@@ -1,0 +1,46 @@
+/* Design tokens copied from efficialabs.com (Base.css :root). Do not restyle here; change the brand there first. */
+:root {
+  --ink: #111110;
+  --ink-soft: #55534e;
+  --ink-faint: #8a877f;
+  --paper: #fff;
+  --paper-warm: #f7f6f2;
+  --sand: #ebe9e3;
+  --line: #e3e0d9;
+  --line-strong: #cfcbc1;
+  --night: #0e0e0d;
+  --night-card: #1b1b19;
+  --on-night: #f5f4f0;
+  --on-night-soft: #a8a59d;
+  --line-night: #ffffff1f;
+
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-h1: clamp(2.25rem, 1.8214rem + 2.1429vw, 3.75rem);
+  --text-h2: clamp(1.875rem, 1.6964rem + 0.8929vw, 2.5rem);
+  --text-h3: clamp(1.25rem, 1.0357rem + 1.0714vw, 2rem);
+  --text-h4: clamp(1.5rem, 1.4286rem + 0.3571vw, 1.75rem);
+  --text-h5: clamp(1.25rem, 1.1786rem + 0.3571vw, 1.5rem);
+  --text-h6: clamp(1.125rem, 1.0893rem + 0.1786vw, 1.25rem);
+  --text-large: clamp(1.125rem, 1.0179rem + 0.5357vw, 1.5rem);
+  --text-medium: clamp(1rem, 0.9286rem + 0.3571vw, 1.25rem);
+  --text-main: 1rem;
+  --text-small: 0.875rem;
+  --text-xsmall: 0.75rem;
+
+  --radius: 4px;
+  --radius-lg: 8px;
+  --wrap: 1120px;
+  --wrap-app: 1280px;
+  --gutter: clamp(20px, 5vw, 40px);
+  --section: clamp(72px, 10vw, 128px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* App-only functional colour: used for failed checks and error text, nothing else. */
+  --danger: #9b2c1f;
+  --danger-soft: #f6e7e3;
+
+  color-scheme: light;
+  accent-color: var(--ink);
+}

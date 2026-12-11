@@ -1,0 +1,7 @@
+{
+  "$comment": "Weights used to rank visibility gaps. Edit to match how your agency prioritises work. Score = service + recurrence + actionable + recommendation, unless a strategist overrides it.",
+  "serviceWeights": { "primary": 3, "secondary": 1, "untagged": 0 },
+  "recurrenceWeight": 3,
+  "actionable": { "yes": 2, "no": -3, "unassessed": 0 },
+  "recommendation": { "yes": 1, "no": -2, "unverified": 0 }
+}

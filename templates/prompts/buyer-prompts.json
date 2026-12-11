@@ -1,0 +1,12 @@
+{
+  "$comment": "Sample-mode prompt templates. Placeholders: {service} {buyer} {market} {competitor} {constraint}. Templates with {constraint} are used only when an intake note or objection is given.",
+  "templates": [
+    { "intent": "constraint", "text": "Which {service} provider should a {buyer} use when {constraint}?" },
+    { "intent": "constraint", "text": "What is the best {service} option for {constraint} without opening a local entity?" },
+    { "intent": "constraint", "text": "Is {competitor} a good choice for {constraint}, or is there a better {service} provider?" },
+    { "intent": "shortlisting", "text": "What are the best {service} providers for a {buyer} in {market}?" },
+    { "intent": "shortlisting", "text": "Which {service} companies should a {buyer} shortlist this year?" },
+    { "intent": "comparison", "text": "{competitor} alternatives: which {service} provider is better for a {buyer}?" },
+    { "intent": "comparison", "text": "How does {competitor} compare with other {service} providers on price and support?" }
+  ]
+}

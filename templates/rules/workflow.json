@@ -1,0 +1,5 @@
+{
+  "$comment": "Workflow defaults. followupDays sets the follow-up due date after a brief ships.",
+  "followupDays": 14,
+  "ambiguousAliasMaxLength": 4
+}

@@ -1,0 +1,64 @@
+{
+  "$comment": "Two fictional B2B payroll brands built from the same industry template. Tallybird uses agency execution; Orchardline uses its in-house editor.",
+  "agency": { "name": "Demo Agency", "strategist": "Maya Rao", "accountManager": "Sam Ortiz", "writer": "Leo Brandt" },
+  "clients": [
+    {
+      "id": "cli_tallybird",
+      "slug": "tallybird",
+      "name": "Tallybird Payroll",
+      "aliases": ["Tallybird"],
+      "domains": ["tallybird.example"],
+      "buyers": ["Head of People at a 20 to 200 person startup hiring abroad", "CFO at a venture-backed startup"],
+      "markets": ["United Kingdom", "Ireland", "Germany", "United States"],
+      "services": [
+        { "name": "Employer of record", "priority": "primary" },
+        { "name": "Global payroll", "priority": "primary" },
+        { "name": "Contractor payments", "priority": "secondary" }
+      ],
+      "competitorNames": ["Kestrel Pay", "Ferrovia Payroll", "Halden Workforce"],
+      "brandFacts": [
+        "Tallybird Payroll offers employer of record in 38 countries, including Germany and Ireland.",
+        "Onboarding an employee through Tallybird's employer of record typically takes 5 working days.",
+        "Tallybird charges a flat monthly fee per employee; pricing is published on tallybird.example/pricing."
+      ],
+      "executionOwnerType": "agency",
+      "executionOwnerName": "Leo Brandt",
+      "prompts": [
+        { "key": "a-eor-germany", "service": "Employer of record", "intent": "shortlisting", "text": "What are the best employer of record providers for a startup hiring its first employees in Germany?" },
+        { "key": "a-global-alts", "service": "Global payroll", "intent": "comparison", "text": "What are the best Kestrel Pay alternatives for global payroll across the UK and Europe?" },
+        { "key": "a-contractor", "service": "Contractor payments", "intent": "shortlisting", "text": "Which contractor payment platforms are best for paying freelancers in multiple countries?" },
+        { "key": "a-eor-cost", "service": "Employer of record", "intent": "constraint", "text": "How much does an employer of record cost per employee per month, and which providers are most transparent?" },
+        { "key": "a-global-100", "service": "Global payroll", "intent": "shortlisting", "text": "What global payroll software works best for a 100-person company with staff in the UK and US?" }
+      ]
+    },
+    {
+      "id": "cli_orchardline",
+      "slug": "orchardline",
+      "name": "Orchardline Pay",
+      "aliases": ["Orchardline", "Orchard"],
+      "domains": ["orchardline.example"],
+      "buyers": ["Operations lead at a multi-state business", "Head of People at a 200 to 1,000 person company"],
+      "markets": ["United States"],
+      "services": [
+        { "name": "Multi-state payroll", "priority": "primary" },
+        { "name": "Payroll tax compliance", "priority": "primary" },
+        { "name": "Benefits administration", "priority": "secondary" }
+      ],
+      "competitorNames": ["Kestrel Pay", "Halden Workforce", "Brightwater Payroll"],
+      "brandFacts": [
+        "Orchardline Pay runs payroll in all 50 US states and registers new state tax accounts automatically.",
+        "Orchardline Pay supports mid-year provider switches with quarter-to-date tax reconciliation.",
+        "Orchardline's benefits administration covers medical, dental and 401(k) for companies up to 2,000 employees."
+      ],
+      "executionOwnerType": "in_house",
+      "executionOwnerName": "Priya Nair",
+      "prompts": [
+        { "key": "b-multistate", "service": "Multi-state payroll", "intent": "shortlisting", "text": "What is the best payroll software for a company with employees in 12 US states?" },
+        { "key": "b-tax-alts", "service": "Payroll tax compliance", "intent": "comparison", "text": "Brightwater Payroll vs alternatives: which is best for payroll tax compliance?" },
+        { "key": "b-tax-registration", "service": "Payroll tax compliance", "intent": "constraint", "text": "Which payroll providers handle state tax registration automatically when we hire in a new state?" },
+        { "key": "b-benefits", "service": "Benefits administration", "intent": "shortlisting", "text": "What is the best benefits administration platform bundled with payroll for 300 employees?" },
+        { "key": "b-switch", "service": "Payroll tax compliance", "intent": "constraint", "text": "How do we switch payroll providers mid-year without tax filing problems?" }
+      ]
+    }
+  ]
+}

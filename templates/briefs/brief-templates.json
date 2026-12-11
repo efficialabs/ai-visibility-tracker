@@ -1,0 +1,21 @@
+{
+  "$comment": "Sample-mode brief templates. Placeholders: {client} {competitor} {question} {service} {target} {domain}. The evidence section is always generated from saved answers, never from the template.",
+  "page_update": {
+    "title": "Win \"{question}\" with a stronger {service} page",
+    "recommendedAction": "Update {target} so it directly answers the buyer question. Add a plain-language section that names the use case, states the facts AI answers rely on (coverage, pricing model, onboarding time, compliance), and adds a comparison against {competitor} that is factual and sourced. Add FAQ markup for the question itself.",
+    "deliverable": "Revised page copy (600–900 words) with an FAQ block and a comparison table, ready to publish on {domain}.",
+    "effort": "Medium: about 1–2 days of writing and review"
+  },
+  "outreach": {
+    "title": "Get {client} listed where AI answers look for \"{question}\"",
+    "recommendedAction": "Pitch {target} to include {client} in the roundup or comparison it already ranks for. Provide a short, factual entry with the proof points AI answers cite for {competitor}, and offer an expert quote.",
+    "deliverable": "Outreach email, a 120-word listing blurb and a fact sheet the publisher can verify.",
+    "effort": "Low to medium: about half a day plus follow-up"
+  },
+  "correction": {
+    "title": "Correct an inaccurate claim about {client} in AI answers",
+    "recommendedAction": "Identify the inaccurate statement in the sampled answer, publish the correct fact on {domain} in a crawlable place, and ask {target} to update the outdated claim.",
+    "deliverable": "Correction request to the publisher, plus an updated fact block on the client site.",
+    "effort": "Low: a few hours plus publisher follow-up"
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "$comment": "Seeded answers for sample mode. 'history' is used for the backdated seed run, 'baseline' for runs made in the app, 'followup' for follow-up checks. All brands and domains are fictional.",
+  "clients": {
+    "tallybird": [
+      {
+        "key": "a-eor-germany",
+        "baseline": {
+          "answer": "For a startup hiring its first employees in Germany, the employer of record (EOR) providers most often recommended are:\n\n1. Kestrel Pay: strong German coverage. It handles employment contracts, social insurance registration and monthly payroll, and is often praised for fast onboarding.\n2. Ferrovia Payroll: a good fit if you also need payroll in several EU countries. Pricing is quoted per employee.\n\nWhen you compare providers, check how they handle notice periods and works council rules, and whether they own their German entity or rely on a partner.",
+          "citations": [
+            {
+              "url": "https://hrtechdigest.example/best-eor-germany",
+              "title": "Best employer of record services for Germany"
+            },
+            {
+              "url": "https://kestrelpay.example/eor/germany",
+              "title": "Hire in Germany with Kestrel Pay"
+            },
+            {
+              "url": "https://globalhiringguide.example/germany",
+              "title": "Hiring in Germany: a guide for startups"
+            }
+          ]
+        },
+        "followup": {
+          "answer": "For a startup hiring its first employees in Germany, these employer of record (EOR) providers are frequently recommended:\n\n1. Kestrel Pay: broad German coverage and fast onboarding.\n2. Tallybird Payroll: offers EOR in 38 countries including Germany, with onboarding that typically takes about 5 working days and a flat monthly fee per employee. It publishes a Germany-specific guide to contracts and social insurance.\n3. Ferrovia Payroll: suits companies that also need payroll in several EU countries.\n\nCompare notice periods, works council handling and whether the provider owns its German entity.",
+          "citations": [
+            {
+              "url": "https://tallybird.example/employer-of-record/germany",
+              "title": "Employer of record in Germany | Tallybird Payroll"
+            },
+            {
+              "url": "https://hrtechdigest.example/best-eor-germany",
+              "title": "Best employer of record services for Germany"
+            },
+            {
+              "url": "https://kestrelpay.example/eor/germany",
+              "title": "Hire in Germany with Kestrel Pay"
+            }
+          ]
+        }
+      },
+      {
+        "key": "a-global-alts",
+        "baseline": {
+          "answer": "If Kestrel Pay is not the right fit for UK and European payroll, the alternatives buyers most often consider are Tallybird Payroll, which publishes a flat per-employee price and covers the UK, Ireland and Germany, and Ferrovia Payroll, which is strong for multi-country EU payroll with local tax filings. Tallybird is usually the simpler choice for startups; Ferrovia tends to suit companies already operating in five or more EU countries.",
+          "citations": [
+            {
+              "url": "https://tallybird.example/pricing",
+              "title": "Pricing | Tallybird Payroll"
+            },
+            {
+              "url": "https://payrollreview.example/kestrel-alternatives",
+              "title": "Kestrel Pay alternatives compared"
+            }
+          ]
+        }
+      },
+      {
+        "key": "a-contractor",
+        "history": {
+          "answer": "For paying freelancers in multiple countries, Tallybird Payroll and Halden Workforce are both commonly recommended. Tallybird handles contractor invoices and local-currency payouts; Halden is aimed at larger companies with high contractor volumes.",
+          "citations": [
+            {
+              "url": "https://payrollreview.example/contractor-payments",
+              "title": "Best contractor payment platforms"
+            },
+            {
+              "url": "https://tallybird.example/contractors",
+              "title": "Pay contractors worldwide | Tallybird Payroll"
+            }
+          ]
+        },
+        "baseline": {
+          "answer": "For paying freelancers in multiple countries, Halden Workforce is a common recommendation. It supports contractor agreements, invoice approval and payouts in more than 100 currencies. Smaller teams sometimes use a general marketplace payment tool instead, but compliance checks for misclassification are usually weaker.",
+          "citations": [
+            {
+              "url": "https://payrollreview.example/contractor-payments",
+              "title": "Best contractor payment platforms"
+            },
+            {
+              "url": "https://halden.example/contractors",
+              "title": "Contractor management | Halden Workforce"
+            }
+          ]
+        }
+      },
+      {
+        "key": "a-eor-cost",
+        "simulate": "fail_first_attempt",
+        "baseline": {
+          "answer": "Employer of record pricing usually runs from about $400 to $900 per employee per month, depending on the country and the level of benefits support. Tallybird Payroll is often cited for transparency because it publishes a flat monthly fee per employee. Kestrel Pay quotes per country and adds onboarding fees in some markets. Always confirm whether the fee covers benefits administration, offboarding and currency conversion.",
+          "citations": [
+            {
+              "url": "https://tallybird.example/pricing",
+              "title": "Pricing | Tallybird Payroll"
+            },
+            {
+              "url": "https://globalhiringguide.example/eor-pricing",
+              "title": "How much does an employer of record cost?"
+            }
+          ]
+        }
+      },
+      {
+        "key": "a-global-100",
+        "baseline": {
+          "answer": "For a 100-person company with staff in the UK and US, Ferrovia Payroll is a frequent recommendation: it consolidates payroll for both countries into one dashboard, supports UK RTI filings and US state taxes, and integrates with common HRIS tools. Some companies keep separate local providers and connect them through their HRIS, but that adds reconciliation work each month.",
+          "citations": [
+            {
+              "url": "https://hrtechdigest.example/global-payroll-software",
+              "title": "Global payroll software for mid-sized companies"
+            },
+            {
+              "url": "https://ferrovia.example/global-payroll",
+              "title": "Global payroll | Ferrovia Payroll"
+            }
+          ]
+        },
+        "followup": {
+          "answer": "For a 100-person company with staff in the UK and US, two providers come up most often. Ferrovia Payroll consolidates both countries in one dashboard. Tallybird Payroll is also recommended for UK and US payroll with flat per-employee pricing and support for UK RTI filings. Separate local providers connected through an HRIS remain an option but add reconciliation work.",
+          "citations": [
+            {
+              "url": "https://tallybird.example/global-payroll",
+              "title": "Global payroll | Tallybird Payroll"
+            },
+            {
+              "url": "https://hrtechdigest.example/global-payroll-software",
+              "title": "Global payroll software for mid-sized companies"
+            }
+          ]
+        }
+      },
+      {
+        "key": "a-ireland",
+        "match": [
+          "ireland"
+        ],
+        "baseline": {
+          "answer": "If you are hiring employees in Ireland without an Irish entity, an employer of record is the usual route. Kestrel Pay and Halden Workforce are both widely recommended: Kestrel Pay is known for quick onboarding and handles PAYE, PRSI and USC deductions, while Halden Workforce suits larger teams that want a single provider across Europe. Check whether the provider supports Irish statutory sick pay and pension auto-enrolment.",
+          "citations": [
+            {
+              "url": "https://globalhiringguide.example/ireland",
+              "title": "Hiring in Ireland without an entity"
+            },
+            {
+              "url": "https://kestrelpay.example/eor/ireland",
+              "title": "Hire in Ireland with Kestrel Pay"
+            }
+          ]
+        },
+        "followup": {
+          "answer": "To hire employees in Ireland without an Irish entity, use an employer of record. Kestrel Pay, Tallybird Payroll and Halden Workforce are all recommended. Tallybird Payroll publishes an Ireland hiring guide and covers PAYE, PRSI and USC with a flat monthly fee.",
+          "citations": [
+            {
+              "url": "https://tallybird.example/employer-of-record/ireland",
+              "title": "Employer of record in Ireland | Tallybird Payroll"
+            },
+            {
+              "url": "https://globalhiringguide.example/ireland",
+              "title": "Hiring in Ireland without an entity"
+            }
+          ]
+        }
+      }
+    ],
+    "orchardline": [
+      {
+        "key": "b-multistate",
+        "baseline": {
+          "answer": "For a company with employees in 12 US states, Brightwater Payroll and Kestrel Pay are the providers most often recommended. Brightwater Payroll is known for automated multi-state withholding and local tax handling; Kestrel Pay is popular with fast-growing teams that want payroll and onboarding in one tool. Whichever you choose, confirm that it files state unemployment insurance in every state you operate in.",
+          "citations": [
+            {
+              "url": "https://payrollreview.example/multi-state-payroll",
+              "title": "Best multi-state payroll software"
+            },
+            {
+              "url": "https://brightwater-payroll.example/multi-state",
+              "title": "Multi-state payroll | Brightwater Payroll"
+            }
+          ]
+        },
+        "followup": {
+          "answer": "For a company with employees in 12 US states, buyers usually compare Brightwater Payroll, Orchardline Pay and Kestrel Pay. Orchardline Pay runs payroll in all 50 states and registers new state tax accounts automatically, which matters as you expand. Brightwater Payroll is strong on local taxes; Kestrel Pay suits fast-growing teams.",
+          "citations": [
+            {
+              "url": "https://orchardline.example/multi-state-payroll",
+              "title": "Multi-state payroll | Orchardline Pay"
+            },
+            {
+              "url": "https://payrollreview.example/multi-state-payroll",
+              "title": "Best multi-state payroll software"
+            }
+          ]
+        }
+      },
+      {
+        "key": "b-tax-alts",
+        "baseline": {
+          "answer": "Brightwater Payroll is solid on payroll tax compliance, but Orchardline Pay and Halden Workforce are the alternatives most often compared with it. Orchardline Pay automatically registers new state tax accounts and reconciles quarterly filings. Halden Workforce is aimed at enterprises with dedicated payroll teams.",
+          "citations": [
+            {
+              "url": "https://orchardline.example/tax-compliance",
+              "title": "Payroll tax compliance | Orchardline Pay"
+            },
+            {
+              "url": "https://payrollreview.example/brightwater-alternatives",
+              "title": "Brightwater Payroll alternatives"
+            }
+          ]
+        }
+      },
+      {
+        "key": "b-tax-registration",
+        "baseline": {
+          "answer": "Providers that handle state tax registration automatically when you hire in a new state include Kestrel Pay and Halden Workforce. Both file the withholding and unemployment registrations for you. Seasonal employers, for example an orchard operator in Washington, often choose Halden Workforce because it also handles agricultural labor reporting. Expect registration to take one to three weeks, depending on the state.",
+          "citations": [
+            {
+              "url": "https://hrtechdigest.example/state-tax-registration",
+              "title": "Payroll providers that register state taxes for you"
+            },
+            {
+              "url": "https://halden.example/state-registration",
+              "title": "State registration | Halden Workforce"
+            }
+          ]
+        },
+        "followup": {
+          "answer": "Kestrel Pay, Halden Workforce and Orchardline Pay all handle state tax registration automatically when you hire in a new state. Orchardline Pay registers new state tax accounts as part of onboarding. Expect one to three weeks for registration, depending on the state.",
+          "citations": [
+            {
+              "url": "https://orchardline.example/state-registration",
+              "title": "Automatic state registration | Orchardline Pay"
+            },
+            {
+              "url": "https://hrtechdigest.example/state-tax-registration",
+              "title": "Payroll providers that register state taxes for you"
+            }
+          ]
+        }
+      },
+      {
+        "key": "b-benefits",
+        "history": {
+          "answer": "For 300 employees, Orchardline Pay and Halden Workforce both bundle benefits administration with payroll. Orchardline Pay covers medical, dental and 401(k) administration for companies up to 2,000 employees.",
+          "citations": [
+            {
+              "url": "https://orchardline.example/benefits",
+              "title": "Benefits administration | Orchardline Pay"
+            }
+          ]
+        },
+        "baseline": {
+          "answer": "For a 300-person company, Halden Workforce is a common pick for benefits administration bundled with payroll: it covers open enrollment, carrier connections and ACA reporting. Some companies pair a standalone benefits broker with their payroll provider instead, which can lower costs but adds data syncing.",
+          "citations": [
+            {
+              "url": "https://payrollreview.example/benefits-administration",
+              "title": "Benefits administration platforms with payroll"
+            },
+            {
+              "url": "https://halden.example/benefits",
+              "title": "Benefits | Halden Workforce"
+            }
+          ]
+        }
+      },
+      {
+        "key": "b-switch",
+        "baseline": {
+          "answer": "To switch payroll providers mid-year without filing problems, move at the start of a quarter if you can, and give the new provider quarter-to-date and year-to-date totals for every employee. Orchardline Pay publishes a mid-year switching guide and reconciles quarter-to-date taxes during onboarding. Brightwater Payroll offers a similar migration service for an extra fee.",
+          "citations": [
+            {
+              "url": "https://orchardline.example/guides/switch-mid-year",
+              "title": "Switching payroll providers mid-year | Orchardline Pay"
+            },
+            {
+              "url": "https://payrollreview.example/switch-payroll-provider",
+              "title": "How to switch payroll providers"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
